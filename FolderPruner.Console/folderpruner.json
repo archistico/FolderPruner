@@ -1,0 +1,11 @@
+﻿{
+  "ExactFileNames": [
+    "Thumbs.db",
+    "desktop.ini",
+    ".DS_Store"
+  ],
+  "FilePatterns": [
+    "*.tmp",
+    "~$*"
+  ]
+}
