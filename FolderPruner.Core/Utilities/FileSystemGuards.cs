@@ -56,6 +56,34 @@ namespace FolderPruner.Core.Utilities
         }
 
         /// <summary>
+        /// Rimuove dalla directory gli attributi che possono impedire una cancellazione ordinaria,
+        /// come ReadOnly, Hidden e System.
+        /// </summary>
+        /// <param name="directoryPath">Percorso completo della directory.</param>
+        public static void NormalizeDirectoryAttributesForDeletion(string directoryPath)
+        {
+            if (string.IsNullOrWhiteSpace(directoryPath))
+            {
+                throw new ArgumentException("Il percorso della directory non è valido.", nameof(directoryPath));
+            }
+
+            DirectoryInfo directoryInfo = new DirectoryInfo(directoryPath);
+
+            if (!directoryInfo.Exists)
+            {
+                return;
+            }
+
+            FileAttributes attributes = directoryInfo.Attributes;
+
+            attributes &= ~FileAttributes.ReadOnly;
+            attributes &= ~FileAttributes.Hidden;
+            attributes &= ~FileAttributes.System;
+
+            directoryInfo.Attributes = attributes;
+        }
+
+        /// <summary>
         /// Calcola la profondità relativa di una cartella rispetto alla root.
         /// </summary>
         /// <param name="rootPath">Percorso completo della root.</param>

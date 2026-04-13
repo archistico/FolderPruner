@@ -205,6 +205,25 @@ namespace FolderPruner.Tests.Services
         }
 
         [Fact]
+        public void ExecuteCycle_Should_Delete_ReadOnlyFolder_When_ItIsOtherwiseDeletable()
+        {
+            using TemporaryDirectory temp = new TemporaryDirectory();
+
+            string folder = TestFileSystemBuilder.CreateDirectory(temp.Path, "ReadOnlyFolder");
+            DirectoryInfo directoryInfo = new DirectoryInfo(folder);
+            directoryInfo.Attributes |= FileAttributes.ReadOnly;
+
+            FolderAnalyzer analyzer = CreateAnalyzer();
+            CleanupPlan plan = analyzer.Analyze(temp.Path);
+            FolderCleaner cleaner = new FolderCleaner();
+
+            FolderCleanerCycleResult result = cleaner.ExecuteCycle(plan.DeletableFolders);
+
+            Directory.Exists(folder).Should().BeFalse();
+            result.DeletedFolders.Should().Contain(folder);
+        }
+
+        [Fact]
         public void ExecuteCycle_Should_Stop_At_First_Error()
         {
             using TemporaryDirectory temp = new TemporaryDirectory();

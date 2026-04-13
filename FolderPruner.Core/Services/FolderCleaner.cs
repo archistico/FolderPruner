@@ -297,6 +297,7 @@ namespace FolderPruner.Core.Services
 
         /// <summary>
         /// Cancella una cartella che è stata verificata come vuota.
+        /// Prima rimuove eventuali attributi ReadOnly, Hidden e System dalla directory.
         /// </summary>
         /// <param name="folderPath">Percorso completo della cartella da cancellare.</param>
         /// <param name="cycleResult">Risultato aggregato del ciclo.</param>
@@ -304,6 +305,7 @@ namespace FolderPruner.Core.Services
         {
             try
             {
+                FileSystemGuards.NormalizeDirectoryAttributesForDeletion(folderPath);
                 Directory.Delete(folderPath, recursive: false);
                 cycleResult.DeletedFolders.Add(folderPath);
             }
